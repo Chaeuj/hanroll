@@ -4,7 +4,7 @@ const KEY = 'hanroll-v1';
 const blank = () => ({
   me: { name: '나', printer: 'a1mini', region: '', bio: '', materials: ['PLA'] },
   posts: [], threads: [], items: [], comments: {}, likes: [], follows: ['u1'], saved: [], solved: {},
-  qty: 2, material: 'PLA', src: 'demo', ship: {}, views: {}, client: '', keys: {}, sent: {}
+  qty: 2, material: 'PLA', src: 'demo', ship: {}, views: {}, client: '', keys: {}, sent: {}, guide: []
 });
 let db = blank();
 try { db = { ...db, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* 손상된 값은 무시하고 새로 시작 */ }
@@ -111,6 +111,7 @@ const ICON = {
   follow: svg('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5c2 .4 3 1.700 3 3.200s-1 2.800-3 3.200M18.500 14c2 .8 3 2.600 3 5.500"/>'),
   me: svg('<rect x="4" y="4" width="16" height="16" rx="2.500"/><path d="M4 16l4.500-4.500 3.500 3.500 3-3 5 5"/><circle cx="15" cy="8.500" r="1.300"/>'),
   make: svg('<path d="M4 7h16M4 17h16M8 3.500v7M16 13.500v7"/><path d="M12 10v4"/>'),
+  start: svg('<path d="M6 21V4"/><path d="M6 4.500c4-2.500 8 2.500 13 0v9c-5 2.500-9-2.500-13 0"/><path d="M3.500 21h5"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   part: svg('<path d="M7 3h10v6H7zM8 9l1 6h6l1-6M10 15l2 5 2-5"/>'),
   talk: svg('<path d="M4 5h16v11h-8l-5 4v-4H4z"/>')
@@ -184,7 +185,7 @@ function viewHome() {
   const talk = threads().slice(0, 4), sale = items().filter(i => i.status !== '거래완료').slice(0, 3);
   return `<div class="home${homePlayed ? '' : ' play'}">
   <section class="h-hero"><div class="h-in"><div class="h-say"><h1>먼저 뽑아 본<br>사람에게 묻고<br>뽑으세요</h1><p>국내 3D 프린터 이용자의 출력 기록으로 재료와 설정을 고르는 곳, 한롤입니다. 찾기 어려운 국산 제품 정보도 함께 모읍니다.</p>
-    <div class="acts"><a class="btn sun" href="#/filaments">내 필라멘트 찾기</a><a class="btn line" href="#/feed">출력물 구경하기</a></div></div>
+    <div class="acts"><a class="btn sun" href="#/filaments">내 필라멘트 찾기</a><a class="btn line" href="#/feed">출력물 구경하기</a></div><a class="h-start" href="#/start">3D 프린터가 처음인가요? 7단계로 시작하기</a></div>
     <canvas id="home-roll" width="1000" height="850" tabindex="0" role="img" aria-label="노란 필라멘트 한 롤. 왼쪽, 오른쪽 화살표로 돌려 볼 수 있습니다."></canvas></div>
     <div class="parade"><svg class="strand" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><path d="M960 -104C1010 50 1230 40 1190 150C1150 250 1010 190 860 196S560 226 420 200S160 190 -20 214"/></svg>
     <ul>${show.map((p, i) => `<li style="--i:${i}"><a href="#/post/${p.id}" title="${esc(p.title)}"><img src="${Models.url(p.shape, COLORS[p.color], '', true)}" width="400" height="340" alt="${esc(p.title)}"></a></li>`).join('')}</ul></div></section>
@@ -193,7 +194,7 @@ function viewHome() {
     <a class="room make" href="#/make"><h2>치수만 바꾸면<br>내 물건이 됩니다</h2><p>모델링을 몰라도 화분, 거치대, 정리함의 크기를 정해 STL 파일을 받습니다.</p><span class="btn sun">만들기 열기</span><img src="${Models.url(Maker.view('pot', Maker.values('pot')), '#ff7a2f', '', true)}" width="400" height="340" alt=""></a>
     <div class="room talkroom"><h2>방금 올라온 이야기</h2><ul>${talk.map(t => `<li>${threadIcon(t)}<a href="#/community/${t.id}">${esc(t.title)}</a></li>`).join('')}</ul><a class="more" href="#/community">커뮤니티 가기</a></div>
     <div class="room saleroom"><h2>중고 거래</h2><ul>${sale.map(i => `<li><a href="#/market">${esc(i.title)}</a><b>${won(i.price)}</b></li>`).join('')}</ul><a class="more" href="#/market">모두 보기</a></div></div></section>
-  <section class="h-first"><div class="h-in"><h2>처음이라면 이 순서로</h2><ol><li><a href="#/settings">프린터 고르기</a><p>쓰고 있거나 사려는 기종을 정하면, 모든 화면이 그 기종 기록으로 바뀝니다.</p></li><li><a href="#/filaments">재료 고르기</a><p>같은 기종에서 잘 나온 필라멘트와 설정을 확인합니다.</p></li><li><a href="#/make">첫 물건 뽑기</a><p>필요한 크기로 바꾼 파일을 받아 출력합니다.</p></li><li><button data-act="open-record">기록 남기기</button><p>성공이든 실패든 올리면, 다음 사람이 덜 헤맵니다.</p></li></ol></div></section></div>`;
+  <section class="h-first"><div class="h-in"><h2>처음이라면 이 순서로</h2><p class="h-more"><a href="#/start">한 번도 써 보지 않았다면 7단계 안내를 따라오세요</a></p><ol><li><a href="#/settings">프린터 고르기</a><p>쓰고 있거나 사려는 기종을 정하면, 모든 화면이 그 기종 기록으로 바뀝니다.</p></li><li><a href="#/filaments">재료 고르기</a><p>같은 기종에서 잘 나온 필라멘트와 설정을 확인합니다.</p></li><li><a href="#/make">첫 물건 뽑기</a><p>필요한 크기로 바꾼 파일을 받아 출력합니다.</p></li><li><button data-act="open-record">기록 남기기</button><p>성공이든 실패든 올리면, 다음 사람이 덜 헤맵니다.</p></li></ol></div></section></div>`;
 }
 function startHome() {
   const c = $('#home-roll'); if (!c) return; homePlayed = true;
@@ -419,6 +420,7 @@ function viewAbout() {
     <h2>왜 만들었나요</h2><p>만든 사람은 국산 3D 프린터와 필라멘트를 자주 쓰는 이용자입니다. 국산 제품은 참고할 정보가 한정적이고, 해외 사이트에서는 찾기도 어려웠습니다. 그래서 국내 이용자의 실제 출력 기록이 한곳에 쌓이는 서비스를 만들었습니다.</p>
     <h2>어떤 문제를 푸나요</h2><p>프린터를 쓰려면 재료를 고르고, 설정을 맞추고, 실패하면 원인을 찾아야 합니다. 그런데 배송비를 더한 실제 비용과 내 프린터에서 나온 결과가 쇼핑몰과 게시판에 흩어져 있어, 구매와 출력에서 시행착오를 되풀이합니다. 모델링을 못 하면 필요한 크기의 물건을 뽑기도 어렵습니다.</p>
     <h2>무엇을 하려는지에 따라 시작하세요</h2><ul class="goals">
+    <li><a href="#/start">완전히 처음 시작하는 사람</a><span>프린터와 재료를 고르는 일부터 첫 출력까지 7단계로 따라 합니다.</span></li>
     <li><a href="#/filaments">재료를 사려는 사람</a><span>실패까지 감안한 롤당 비용을 비교하고, 같은 기종에서 성공한 설정을 확인합니다.</span></li>
     <li><a href="#/make">필요한 물건을 만들려는 사람</a><span>모형의 치수를 바꿔 STL 파일을 받고, 최대 재료비와 내 프린터에 들어가는 크기인지 확인합니다.</span></li>
     <li><a href="#/community">출력이 잘 안 되는 사람</a><span>실패한 출력 기록을 설정과 함께 올려 질문합니다.</span></li>
@@ -442,7 +444,7 @@ const suggest = (fid, pid) => stats(fid, pid).set || stats(fid).set || BASE_SETT
 
 /* ---------- 이동과 그리기 ---------- */
 // 휴대폰 상단에는 extra가 아닌 여섯 개만 나온다
-const NAV = [['home', '홈', ''], ['filaments', '필라멘트', 'filaments'], ['make', '만들기', 'make'], ['feed', '피드', 'feed'], ['community', '커뮤니티', 'community'], ['market', '중고 거래', 'market'], ['', '내 활동'],
+const NAV = [['home', '홈', ''], ['filaments', '필라멘트', 'filaments'], ['make', '만들기', 'make'], ['feed', '피드', 'feed'], ['community', '커뮤니티', 'community'], ['market', '중고 거래', 'market'], ['start', '처음 시작하기', 'start', ''], ['', '내 활동'],
   ['follow', '팔로잉', 'feed/follow', 'feed'], ['me', '내 출력물', 'u/me', ''], ['heart', '찜한 물건', 'market/saved', 'market'], ['settings', '설정', 'settings']];
 function drawNav(page, id) {
   const path = page + (id ? '/' + id : ''), now = { 'feed/follow': 'follow', 'u/me': 'me', 'market/saved': 'heart' }[path] || { '': 'home', post: 'feed' }[page] || page;
@@ -471,7 +473,7 @@ function render() {
   if (page !== 'community' || id !== ui.seen) ui.seen = '';
   if (page === 'feed') ui.feed = ['follow', 'same'].includes(id) ? id : 'all';
   if (page === 'market') ui.kind = id === 'saved' ? '찜' : ui.kind === '찜' ? '전체' : ui.kind;
-  const pages = { filaments: id ? () => viewFilament(id) : viewFilaments, make: viewMake, feed: viewFeed, post: () => viewPost(id), community: id && id !== 'page' ? () => viewThread(id) : viewCommunity, market: viewMarket, settings: viewSettings, about: viewAbout, u: () => viewUser(id) };
+  const pages = { filaments: id ? () => viewFilament(id) : viewFilaments, make: viewMake, feed: viewFeed, post: () => viewPost(id), community: id && id !== 'page' ? () => viewThread(id) : viewCommunity, market: viewMarket, start: viewStart, settings: viewSettings, about: viewAbout, u: () => viewUser(id) };
   $('#view').innerHTML = (page ? Object.hasOwn(pages, page) ? pages[page] : missing : viewHome)();
   drawNav(page, id);
   fitSelects(); startViewer(); startHero(); startMake(); startHome();
@@ -537,6 +539,9 @@ async function refresh() {
 /* ---------- 동작 ---------- */
 
 const ACTS = {
+  'guide-done': id => { db.guide = toggle(db.guide, id); save(); render(); if (GUIDE.every(g => db.guide.includes(g[0]))) toast('7단계를 모두 마쳤습니다.'); },
+  'guide-go': id => { const el = $('#step-' + id); el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); },
+  'guide-pla': () => { db.material = 'PLA'; db.qty = 1; save(); go('#/filaments'); },
   'open-record': id => recordForm(id), 'open-thread': () => threadForm(), 'open-item': itemForm, close: () => dlg.close(),
   stl: saveStl, 'make-reset': () => go('#/make/' + mk.kind), 'make-record': () => recordForm(null, { kind: mk.kind, code: Maker.code(mk.kind, mk.v), title: `${Maker.KINDS[mk.kind].name} ${mk.model.size.map(num).join('×')}mm` }),
   ask: id => threadForm(id), 'kr-only': () => { ui.kr = true; go('#/filaments'); },
@@ -559,7 +564,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.dial) return dial(t, true);
-  if (t.id === 'q-printer') db.me.printer = t.value;
+  if (t.id === 'q-printer' || t.id === 'g-printer') db.me.printer = t.value;
   else if (t.id === 'q-material') db.material = t.value;
   else if (t.id === 'q-qty') db.qty = Number(t.value);
   else if (t.dataset.ship) { const v = t.value.trim(); if (v === '' || !(+v >= 0)) delete db.ship[t.dataset.ship]; else db.ship[t.dataset.ship] = Math.min(+v, 1e5); }
