@@ -476,7 +476,13 @@ function render() {
   const back = fid && fid !== 'view' ? document.getElementById(fid) : key ? document.querySelector(key) : null;
   if (back) back.focus({ preventScroll: true });
 }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); $('#view').focus({ preventScroll: true }); refresh(); });
+// 화면을 옮길 때 부드럽게 바꾼다. 지원하지 않는 브라우저와 동작 줄이기 설정에서는 바로 바뀐다
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function turnPage() { render(); window.scrollTo(0, 0); $('#view').focus({ preventScroll: true }); refresh(); }
+window.addEventListener('hashchange', () => {
+  if (!document.startViewTransition || calm.matches) return turnPage();
+  document.startViewTransition(turnPage).ready.catch(() => { /* 빠르게 연달아 옮기면 앞 전환만 건너뛴다 */ });
+});
 
 /* ---------- 입력창 ---------- */
 const dlg = $('#dlg');
