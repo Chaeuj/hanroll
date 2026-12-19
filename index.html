@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한롤 - 내 프린터에 맞는 필라멘트 찾기</title>
+<meta name="description" content="배송비까지 더한 롤당 가격과 같은 기종 이용자의 출력 기록으로 필라멘트를 고르는 3D 프린터 커뮤니티">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ffc72c'/%3E%3Cg fill='none' stroke='%231d2433' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M15.500 7.500h9M8.500 14h23'/%3E%3Ccircle cx='20' cy='26' r='7.300'/%3E%3C/g%3E%3Ccircle cx='20' cy='26' r='2.200' fill='%231d2433'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#view">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="logo" href="#/" aria-label="한롤 홈"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffc72c"/><g fill="none" stroke="#1d2433" stroke-width="4" stroke-linecap="round"><path d="M15.500 7.500h9M8.500 14h23"/><circle cx="20" cy="26" r="7.300"/></g><circle cx="20" cy="26" r="2.200" fill="#1d2433"/></svg><span>한롤</span></a>
+  <button class="fold" data-act="fold" aria-label="메뉴 접기" title="메뉴 접기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M9.500 4.500v15"/></svg></button>
+  <nav id="nav" aria-label="주요 메뉴"></nav>
+  <button class="btn" data-act="open-record" title="출력 기록 올리기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>출력 기록 올리기</span></button>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <p>한롤은 수업 과제로 만든 체험판입니다. ‘실제 판매 가격’을 뺀 브랜드, 가격, 이용자, 글, 출력 기록은 예시이며, <span id="where">직접 쓴 내용은 이 브라우저에만 저장됩니다.</span></p>
+  <a href="#/about">서비스 소개와 사용 방법</a>
+</footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>한롤을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+<script src="data.js"></script>
+<script src="threads.js"></script>
+<script src="models.js"></script>
+<script src="maker.js"></script>
+<script src="share.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
