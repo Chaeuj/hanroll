@@ -289,3 +289,8 @@ dialog::backdrop { background: rgba(20,26,39,.65); } dialog h2 { font-size: 25px
 .answer a { align-content: start; } .tag.bad { background: #fbdcd6; color: #8f2413; } .answer i { display: block; font-style: normal; font-size: 14px; color: #a12a17; }
 .answer .none { flex: 1 1 100%; margin: 0; background: #fff; border-radius: 12px; padding: 14px 18px; } .answer .none b { display: block; }
 .h-cost .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; } .h-cost .acts .btn { margin-top: 0; }
+/* 피드 아래 쪽 이동과 검색: 어두운 배경 */
+.stage .found { color: var(--mist); } .stage .found .link { color: #fff; }
+.stage .pages { margin-top: 40px; } .stage .pages nav a { color: #fff; } .stage .pages nav a:hover { background: #2c3649; }
+.stage .seek .btn { background: var(--yellow); color: var(--ink); }
+.stage .seek select, .stage .seek input { color: var(--ink); }

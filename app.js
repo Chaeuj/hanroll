@@ -14,7 +14,7 @@ function save() {
   catch (e) { toast('브라우저 저장 공간이 부족해 저장하지 못했습니다. 사진이 있는 기록을 지우고 다시 시도하세요.'); return false; }
 }
 // 화면에서만 쓰는 상태
-const ui = { sort: 'real', kr: false, noAbroad: false, noRefill: false, feed: 'all', feedSort: 'new', cat: '전체', best: false, scope: 'both', model: '', page: 1, seen: '', kind: '전체', onSale: false, q: '', mq: '', color: {}, shown: {} };
+const ui = { sort: 'real', kr: false, noAbroad: false, noRefill: false, feed: 'all', feedSort: 'new', fq: '', fscope: 'all', fpage: 1, cat: '전체', best: false, scope: 'both', model: '', page: 1, seen: '', kind: '전체', onSale: false, q: '', mq: '', color: {}, shown: {} };
 
 /* ---------- 도구 ---------- */
 const $ = s => document.querySelector(s);
@@ -130,7 +130,7 @@ const gallery = list => `<ul class="gallery">${list.map(tile).join('')}</ul>`;
 function viewPost(id) {
   const p = posts().find(x => x.id === id); if (!p) return missing();
   const f = fil(p.filament), liked = db.likes.includes(id);
-  return `<div class="wrap">${backLink('#/feed', '피드')}<div class="one"><div class="stage show">${(p.shape || makeOf(p)) && !p.photo && !SHOTS.includes(p.id) ? `<canvas id="viewer" width="900" height="780" tabindex="0" role="img" aria-label="${esc(p.title)}. 왼쪽, 오른쪽 화살표로 돌려 볼 수 있습니다."></canvas><p>끌어서 돌려 보세요</p>` : picture(p)}</div>
+  return `<div class="wrap">${backLink(feedBase() + (ui.fpage > 1 ? '/page/' + ui.fpage : ''), '피드')}<div class="one"><div class="stage show">${(p.shape || makeOf(p)) && !p.photo && !SHOTS.includes(p.id) ? `<canvas id="viewer" width="900" height="780" tabindex="0" role="img" aria-label="${esc(p.title)}. 왼쪽, 오른쪽 화살표로 돌려 볼 수 있습니다."></canvas><p>끌어서 돌려 보세요</p>` : picture(p)}</div>
     <div class="sheet">${byline(p, followBtn(p.user))}<h1>${esc(p.title)}</h1><p style="white-space:pre-line">${esc(p.text)}</p>
     <p style="margin-top:14px"><span class="${p.ok ? 'ok' : 'bad'}">${p.ok ? '출력 성공' : '출력 실패: ' + esc(p.issue)}</span><br>${esc(printer(p.printer).name)}<br><a href="#/filaments/${f.id}">${esc(f.brand + ' ' + f.name)} ${esc(p.color)}</a></p>${settingsLine(p, '')}${makeOf(p) ? `<p style="margin-top:14px"><a href="#/make/${p.make.kind}/${p.make.code}">이 치수로 만들기 열기</a></p>` : ''}
     <div class="acts"><button class="btn" data-act="copy" data-id="${id}">설정 복사</button><button class="btn quiet" data-act="like" data-id="${id}" aria-pressed="${liked}">${liked ? '좋아요 취소' : '좋아요'} ${likeCount(p)}</button>
@@ -316,12 +316,21 @@ function saveStl() {
 
 /* ---------- 화면: 피드, 프로필 ---------- */
 
+const FEED_PAGE = 8; // 한 쪽에 보이는 출력물 수
+const filText = p => { const f = fil(p.filament); return [f.brand, f.name, f.material].join(' '); };
+const FEED_SCOPES = { all: ['전체', p => [p.title, p.text, filText(p), printer(p.printer).name, p.color, p.issue, user(p.user).name].join('\n')], text: ['제목+내용', p => p.title + '\n' + (p.text || '')], fil: ['필라멘트', filText], printer: ['기종', p => printer(p.printer).name], user: ['올린 사람', p => user(p.user).name] };
+const feedBase = () => '#/feed' + (ui.feed === 'all' ? '' : '/' + ui.feed);
 function viewFeed() {
   const pid = db.me.printer, tabs = [['all', '전체'], ['follow', '팔로잉'], ['same', printer(pid).short + '만']];
-  const list = posts().filter(p => ui.feed === 'all' || (ui.feed === 'follow' ? db.follows.includes(p.user) || p.user === 'me' : p.printer === pid));
+  const words = ui.fq.trim().toLowerCase().split(/\s+/).filter(Boolean), read = FEED_SCOPES[ui.fscope][1];
+  const list = posts().filter(p => (ui.feed === 'all' || (ui.feed === 'follow' ? db.follows.includes(p.user) || p.user === 'me' : p.printer === pid)) && (!words.length || words.every(w => read(p).toLowerCase().includes(w))));
   if (ui.feedSort === 'like') list.sort((a, b) => likeCount(b) - likeCount(a));
+  const last = Math.max(1, Math.ceil(list.length / FEED_PAGE)), at = route(); ui.fpage = Math.min(last, Math.max(1, parseInt(at[at.indexOf('page') + 1], 10) || 1));
   return `<div class="stage page"><div class="wrap"><div class="head"><h1>피드</h1><p>출력물을 누르면 실제로 쓴 설정을 볼 수 있습니다.</p></div><div class="bar">${tabs.map(([k, t]) => `<button class="chip" data-act="feed" data-id="${k}" aria-pressed="${ui.feed === k}">${esc(t)}</button>`).join('')}<label class="sort">정렬<select id="f-sort">${opt([['new', '최신순'], ['like', '좋아요순']], ui.feedSort)}</select></label></div>
-    ${list.length ? gallery(list) : `<div class="empty"><p>${ui.feed === 'follow' ? '팔로우한 사람의 출력물이 없습니다. 전체 피드에서 마음에 드는 사람을 팔로우하세요.' : '이 기종의 출력물이 아직 없습니다. 첫 기록을 올려 보세요.'}</p><button class="btn" data-act="open-record">출력 기록 올리기</button></div>`}</div></div>`;
+    <p class="small found">${words.length ? `찾은 출력물 ${list.length}개 <button class="link" data-act="clear-feed">검색 지우기</button>` : `출력물 ${list.length}개`}</p>
+    ${list.length ? gallery(list.slice((ui.fpage - 1) * FEED_PAGE, ui.fpage * FEED_PAGE)) : words.length ? '<div class="empty"><p>찾는 출력물이 없습니다. 검색어를 줄이거나 검색 범위를 바꿔 보세요.</p></div>' : `<div class="empty"><p>${ui.feed === 'follow' ? '팔로우한 사람의 출력물이 없습니다. 전체 피드에서 마음에 드는 사람을 팔로우하세요.' : '이 기종의 출력물이 아직 없습니다. 첫 기록을 올려 보세요.'}</p><button class="btn" data-act="open-record">출력 기록 올리기</button></div>`}
+    ${pager(ui.fpage, last, feedBase(), '출력물')}
+    ${seekForm('seek-feed', FEED_SCOPES, ui.fscope, ui.fq)}</div></div>`;
 }
 function viewUser(id) {
   const u = user(id); if (!u) return missing();
@@ -345,12 +354,13 @@ function foundThreads() {
   const q = ui.q.trim().toLowerCase(), read = SCOPES[ui.scope][1];
   return threads().filter(t => (ui.cat === '전체' || t.cat === ui.cat) && (!ui.best || likeCount(t) >= BEST) && (!ui.model || threadPrinter(t) === ui.model) && (!q || read(t).toLowerCase().includes(q)));
 }
-function pager(now, last) {
+const seekForm = (name, scopes, scope, q) => `<form class="seek" data-form="${name}"><select name="scope" aria-label="검색 범위">${opt(Object.entries(scopes).map(([k, v]) => [k, v[0]]), scope)}</select><input type="search" name="q" aria-label="검색어" placeholder="검색어" maxlength="60" value="${esc(q)}"><button class="btn">검색</button></form>`;
+function pager(now, last, base = '#/community', what = '글') {
   if (last < 2) return '';
   const size = innerWidth < 600 ? 5 : 10, from = Math.floor((now - 1) / size) * size + 1, to = Math.min(last, from + size - 1);
-  const a = (n, t, label) => `<a href="#/community/page/${n}" aria-label="${label}">${t}</a>`, arrow = d => svg(`<path d="${d}"/>`);
-  return `<div class="pages"><nav aria-label="글 목록 쪽">${from > 1 ? a(1, arrow('M18 6l-6 6 6 6M7 6v12'), '첫 쪽') + a(from - 1, arrow('M15 6l-6 6 6 6'), '이전 쪽 묶음') : ''}${Array.from({ length: to - from + 1 }, (_, i) => from + i).map(n => n === now ? `<b aria-current="page" aria-label="${n}쪽, 지금 보는 쪽">${n}</b>` : a(n, n, n + '쪽')).join('')}${to < last ? a(to + 1, arrow('M9 6l6 6-6 6'), '다음 쪽 묶음') + a(last, arrow('M6 6l6 6-6 6M17 6v12'), '마지막 쪽') : ''}</nav>
-    ${last >= 5 ? `<form data-form="page"><input type="number" name="n" min="1" max="${last}" required aria-label="이동할 쪽 번호" placeholder="1~${last}"><button class="btn quiet">이동</button></form>` : ''}</div>`;
+  const a = (n, t, label) => `<a href="${base}/page/${n}" aria-label="${label}">${t}</a>`, arrow = d => svg(`<path d="${d}"/>`);
+  return `<div class="pages"><nav aria-label="${what} 목록 쪽">${from > 1 ? a(1, arrow('M18 6l-6 6 6 6M7 6v12'), '첫 쪽') + a(from - 1, arrow('M15 6l-6 6 6 6'), '이전 쪽 묶음') : ''}${Array.from({ length: to - from + 1 }, (_, i) => from + i).map(n => n === now ? `<b aria-current="page" aria-label="${n}쪽, 지금 보는 쪽">${n}</b>` : a(n, n, n + '쪽')).join('')}${to < last ? a(to + 1, arrow('M9 6l6 6-6 6'), '다음 쪽 묶음') + a(last, arrow('M6 6l6 6-6 6M17 6v12'), '마지막 쪽') : ''}</nav>
+    ${last >= 5 ? `<form data-form="page" data-base="${base}"><input type="number" name="n" min="1" max="${last}" required aria-label="이동할 쪽 번호" placeholder="1~${last}"><button class="btn quiet">이동</button></form>` : ''}</div>`;
 }
 function viewCommunity() {
   const all = foundThreads(), last = Math.max(1, Math.ceil(all.length / PER_PAGE)), [, , n] = route();
@@ -362,7 +372,7 @@ function viewCommunity() {
     <p class="small muted found">${searching ? `찾은 글 ${all.length}개 <button class="link" data-act="clear-thread">조건 지우기</button>` : `글 ${all.length}개`}${ui.best ? `, 추천을 ${BEST}개 이상 받은 글입니다.` : ''}</p>
     ${rows.length ? `<div class="board"><div class="row cap" aria-hidden="true"><span>분류</span><span></span><span>제목</span><span>글쓴이</span><span>작성</span><span>조회</span><span>추천</span></div><ul>${rows.map(t => { const c = comments(t.id).length, m = threadPrinter(t); return `<li class="row"><span class="cat">${esc(t.cat)}</span>${threadIcon(t)}<span class="ttl"><a href="#/community/${t.id}">${esc(t.title)}</a>${c ? ` <em aria-label="댓글 ${c}개">${c}</em>` : ''}${t.cat === '질문' && isSolved(t) ? ' <span class="tag good">해결</span>' : ''}${m ? `<small>${printer(m).short}</small>` : ''}</span><span class="by">${esc(user(t.user).name)}</span><span class="when">${ago(t)}</span><span class="num" data-t="조회">${viewCount(t)}</span><span class="num${likeCount(t) >= BEST ? ' hot' : ''}" data-t="추천">${likeCount(t)}</span></li>`; }).join('')}</ul></div>` : '<div class="empty"><p>찾는 글이 없습니다. 조건을 바꾸거나 새 글을 써 보세요.</p></div>'}
     ${pager(ui.page, last)}
-    <form class="seek" data-form="seek"><select name="scope" aria-label="검색 범위">${opt(Object.entries(SCOPES).map(([k, v]) => [k, v[0]]), ui.scope)}</select><input type="search" name="q" aria-label="검색어" placeholder="검색어" maxlength="60" value="${esc(ui.q)}"><button class="btn">검색</button></form></div>`;
+    ${seekForm('seek', SCOPES, ui.scope, ui.q)}</div>`;
 }
 function recordBox(id) {
   const p = posts().find(x => x.id === id); if (!p) return '<p class="attach muted">첨부한 출력 기록이 삭제되었습니다.</p>';
@@ -531,7 +541,7 @@ const ACTS = {
   stl: saveStl, 'make-reset': () => go('#/make/' + mk.kind), 'make-record': () => recordForm(null, { kind: mk.kind, code: Maker.code(mk.kind, mk.v), title: `${Maker.KINDS[mk.kind].name} ${mk.model.size.map(num).join('×')}mm` }),
   ask: id => threadForm(id), 'kr-only': () => { ui.kr = true; go('#/filaments'); },
   flag: id => { ui[id] = !ui[id]; render(); }, src: id => { db.src = id; save(); render(); }, pla: () => { db.material = 'PLA'; save(); render(); }, 'clear-filter': () => { ui.kr = ui.noAbroad = ui.noRefill = false; render(); },
-  color: (id, v) => { ui.color[id] = v; render(); }, feed: id => go('#/feed' + (id === 'all' ? '' : '/' + id)), cat: id => { ui.cat = id; go('#/community'); }, best: (_, v) => { ui.best = !!v; go('#/community'); }, 'clear-thread': () => { Object.assign(ui, { q: '', model: '', cat: '전체', scope: 'both' }); go('#/community'); }, kind: id => { ui.kind = id; go(id === '찜' ? '#/market/saved' : '#/market'); }, fold: () => { folded = !folded; fold(folded); fitSelects(); try { localStorage.setItem('hanroll-fold', folded ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } },
+  color: (id, v) => { ui.color[id] = v; render(); }, feed: id => go('#/feed' + (id === 'all' ? '' : '/' + id)), cat: id => { ui.cat = id; go('#/community'); }, best: (_, v) => { ui.best = !!v; go('#/community'); }, 'clear-feed': () => { ui.fq = ''; ui.fscope = 'all'; go(feedBase()); }, 'clear-thread': () => { Object.assign(ui, { q: '', model: '', cat: '전체', scope: 'both' }); go('#/community'); }, kind: id => { ui.kind = id; go(id === '찜' ? '#/market/saved' : '#/market'); }, fold: () => { folded = !folded; fold(folded); fitSelects(); try { localStorage.setItem('hanroll-fold', folded ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } },
   comments: id => { ui.shown[id] = !ui.shown[id]; render(); },
   like: id => { db.likes = toggle(db.likes, id); save(); render(); Share.like(id, db.likes.includes(id)); },
   follow: id => { db.follows = toggle(db.follows, id); save(); render(); toast(user(id).name + (db.follows.includes(id) ? ' 님을 팔로우했습니다.' : ' 님 팔로우를 취소했습니다.')); },
@@ -555,7 +565,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.ship) { const v = t.value.trim(); if (v === '' || !(+v >= 0)) delete db.ship[t.dataset.ship]; else db.ship[t.dataset.ship] = Math.min(+v, 1e5); }
   else if (t.id === 't-model') { ui.model = t.value; return go('#/community'); }
   else if (t.id === 'q-sort') ui.sort = t.value;
-  else if (t.id === 'f-sort') ui.feedSort = t.value;
+  else if (t.id === 'f-sort') { ui.feedSort = t.value; return go(feedBase()); }
   else if (t.dataset.status) db.items.find(i => i.id === t.dataset.status).status = t.value;
   else if (t.id === 'r-fil' || t.id === 'r-printer') {
     if (t.id === 'r-fil') $('#r-color').innerHTML = colorOpts(t.value);
@@ -577,7 +587,8 @@ document.addEventListener('input', e => {
 
 const FORMS = {
   seek: d => { ui.q = d.get('q'); ui.scope = SCOPES[d.get('scope')] ? d.get('scope') : 'both'; go('#/community'); },
-  page: d => go('#/community/page/' + (parseInt(d.get('n'), 10) || 1)),
+  'seek-feed': d => { ui.fq = d.get('q'); ui.fscope = FEED_SCOPES[d.get('scope')] ? d.get('scope') : 'all'; go(feedBase()); },
+  page: (d, f) => go(f.dataset.base + '/page/' + (parseInt(d.get('n'), 10) || 1)),
   comment: (d, form) => { const id = form.dataset.id, text = d.get('text').trim(); if (!text) return; const c = { id: uid(), user: 'me', at: Date.now(), text, ...(Share.on ? { share: true } : {}) }; (db.comments[id] = db.comments[id] || []).push(c); if (save()) { render(); share(() => Share.sendComment(id, c), '댓글을 올렸습니다.'); } },
   settings: d => {
     const name = d.get('name').trim(); if (!name) return toast('별명을 입력하세요.');
@@ -591,7 +602,7 @@ const FORMS = {
     if (form.dataset.make) { const [kind, code] = form.dataset.make.split('/'); p.make = { kind, code }; }
     if (file && file.size) { try { p.photo = await shrink(file); } catch (e) { return toast('이 사진은 열 수 없습니다. JPG나 PNG 파일을 골라 주세요.'); } }
     db.posts.unshift(p); if (!save()) { db.posts.shift(); return; }
-    if (Share.on) p.share = true; dlg.close(); ui.feed = 'all'; go('#/feed'); const s = stats(p.filament, p.printer), f = fil(p.filament);
+    if (Share.on) p.share = true; dlg.close(); Object.assign(ui, { feed: 'all', feedSort: 'new', fq: '', fscope: 'all' }); go('#/feed'); const s = stats(p.filament, p.printer), f = fil(p.filament);
     save(); share(() => Share.send('posts', p), `기록을 올렸습니다. ${f.brand} ${f.name}: ${printer(p.printer).short}에서 ${s.n}번 중 ${s.good}번 성공`);
   },
   thread: d => {
