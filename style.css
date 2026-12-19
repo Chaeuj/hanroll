@@ -201,15 +201,16 @@ dialog::backdrop { background: rgba(20,26,39,.65); } dialog h2 { font-size: 25px
 @media (min-width: 1000px) {
   :root { --menu: 236px; } .folded { --menu: 76px; }
   body { padding-left: var(--menu); } html { scroll-padding-top: 24px; }
-  .top { position: fixed; inset: 0 auto 0 0; width: var(--menu); display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; gap: 22px 0; padding: 20px 14px; border: 0; border-right: 1px solid var(--line); align-items: start; overflow-y: auto; }
-  .logo { padding-left: 6px; } .fold { display: grid !important; place-items: center; width: 42px; height: 42px; border: 0; background: none; border-radius: 9px; color: var(--soft); } .fold:hover { background: var(--bed); color: var(--ink); }
-  #nav { flex-direction: column; grid-column: 1 / -1; gap: 2px; } #nav a, #nav a.extra { display: flex !important; flex-direction: row; gap: 13px; padding: 10px 12px; font-size: 15px; font-weight: 500; color: var(--ink); min-width: 0; }
+  .top { position: fixed; inset: 0 auto 0 0; width: var(--menu); display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); gap: 22px 0; padding: 20px 14px; border: 0; border-right: 1px solid var(--line); align-items: start; overflow: hidden auto; }
+  .logo { padding-left: 6px; white-space: nowrap; } .logo svg { flex: none; } .fold { display: grid !important; place-items: center; position: absolute; top: 20px; left: 179px; width: 42px; height: 42px; border: 0; background: none; border-radius: 9px; color: var(--soft); } .fold:hover { background: var(--bed); color: var(--ink); }
+  #nav { flex-direction: column; gap: 2px; min-width: 0; } #nav a, #nav a.extra { display: flex !important; flex-direction: row; gap: 13px; padding: 10px 12px; font-size: 15px; font-weight: 500; color: var(--ink); min-width: 0; overflow: hidden; }
   #nav a[aria-current] { background: var(--bed); font-weight: 700; } #nav a.parent { font-weight: 500; } #nav a.parent .ico { fill: none; }
-  #nav h2.extra { display: block !important; font-size: 14px; color: var(--soft); margin: 20px 12px 6px; }
-  .top .btn { grid-column: 1 / -1; width: 100%; justify-self: stretch; text-align: center; } 
-  .folded .top { grid-template: auto auto 1fr auto / minmax(0, 1fr); overflow-x: hidden; padding-inline: 12px; justify-items: center; gap: 14px 0; } .folded .logo { padding: 0; justify-self: center; }
-  .folded .logo span, .folded #nav span, .folded .top .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .folded #nav h2.extra { height: 1px; width: 100%; margin: 10px 0; background: var(--line); overflow: hidden; text-indent: -99px; } .folded #nav { width: 100%; } .folded #nav a { justify-content: center; } .folded #nav, .folded .top .btn { grid-column: 1; } .folded .top .btn { padding: 10px; } .folded .top .btn .ico { display: block !important; margin: auto; }
+  #nav h2.extra { display: block !important; height: 22px; font-size: 14px; line-height: 22px; white-space: nowrap; overflow: hidden; color: var(--soft); margin: 20px 12px 6px; }
+  .top .btn { position: relative; width: 100%; padding-inline: 0; justify-self: stretch; text-align: center; overflow: hidden; } .top .btn .ico { display: block !important; position: absolute; inset: 0; margin: auto; opacity: 0; }
+  /* 접었을 때: 아이콘 자리는 그대로 두고 글자만 사라진다 */
+  .folded .logo { padding-left: 3px; } .folded .fold { top: 76px; left: 17px; } .folded #nav { margin-top: 48px; }
+  .folded .logo span, .folded #nav span, .folded .top .btn span { opacity: 0; } .folded .top .btn .ico { opacity: 1; }
+  .folded #nav h2.extra { height: 1px; margin: 10px 0; background: var(--line); color: transparent; }
   .ask h1 { font-size: clamp(38px, 4vw, 60px); }
 }
 
@@ -344,3 +345,10 @@ dialog::backdrop { background: rgba(20,26,39,.65); } dialog h2 { font-size: 25px
 ::view-transition-new(root) { animation: page-in .28s cubic-bezier(.2, .7, .2, 1) .08s both; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- 메뉴 접기와 펴기: 단추를 눌렀을 때만 움직인다 ---------- */
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .folding body, .folding .top, .folding .logo, .folding .fold, .folding #nav, .folding #nav h2.extra { transition: .28s cubic-bezier(.3, .7, .2, 1); transition-property: padding-left, width, top, left, margin, height, background-color, color; }
+  .folded.folding #nav h2.extra { transition-duration: .28s, .28s, .28s, .28s, .28s, .28s, .28s, .06s; } .folding:not(.folded) #nav h2.extra { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, .16s; transition-duration: .28s, .28s, .28s, .28s, .28s, .28s, .28s, .12s; }
+  .folding .logo span, .folding #nav span, .folding .top .btn span, .folding .top .btn .ico { transition: opacity .18s ease; }
+}

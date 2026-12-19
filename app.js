@@ -451,7 +451,7 @@ function fold(on) {
   document.documentElement.classList.toggle('folded', on);
   const b = $('.fold'); b.title = on ? '메뉴 펼치기' : '메뉴 접기'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!on));
 }
-let folded = false; try { folded = localStorage.getItem('hanroll-fold') === '1'; } catch (e) { /* 저장을 못 하면 펼친 상태로 시작 */ }
+let folded = false, foldTimer = 0; try { folded = localStorage.getItem('hanroll-fold') === '1'; } catch (e) { /* 저장을 못 하면 펼친 상태로 시작 */ }
 fold(folded);
 // 고른 글자 길이에 맞춰 문장 속 선택칸 너비를 조절
 function fitSelects() {
@@ -548,7 +548,7 @@ const ACTS = {
   stl: saveStl, 'make-reset': () => go('#/make/' + mk.kind), 'make-record': () => recordForm(null, { kind: mk.kind, code: Maker.code(mk.kind, mk.v), title: `${Maker.KINDS[mk.kind].name} ${mk.model.size.map(num).join('×')}mm` }),
   ask: id => threadForm(id), 'kr-only': () => { ui.kr = true; go('#/filaments'); },
   flag: id => { ui[id] = !ui[id]; render(); }, src: id => { db.src = id; save(); render(); }, pla: () => { db.material = 'PLA'; save(); render(); }, 'clear-filter': () => { ui.kr = ui.noAbroad = ui.noRefill = false; render(); },
-  color: (id, v) => { ui.color[id] = v; render(); }, feed: id => go('#/feed' + (id === 'all' ? '' : '/' + id)), cat: id => { ui.cat = id; go('#/community'); }, best: (_, v) => { ui.best = !!v; go('#/community'); }, 'clear-feed': () => { ui.fq = ''; ui.fscope = 'all'; go(feedBase()); }, 'clear-thread': () => { Object.assign(ui, { q: '', model: '', cat: '전체', scope: 'both' }); go('#/community'); }, kind: id => { ui.kind = id; go(id === '찜' ? '#/market/saved' : '#/market'); }, fold: () => { folded = !folded; fold(folded); fitSelects(); try { localStorage.setItem('hanroll-fold', folded ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } },
+  color: (id, v) => { ui.color[id] = v; render(); }, feed: id => go('#/feed' + (id === 'all' ? '' : '/' + id)), cat: id => { ui.cat = id; go('#/community'); }, best: (_, v) => { ui.best = !!v; go('#/community'); }, 'clear-feed': () => { ui.fq = ''; ui.fscope = 'all'; go(feedBase()); }, 'clear-thread': () => { Object.assign(ui, { q: '', model: '', cat: '전체', scope: 'both' }); go('#/community'); }, kind: id => { ui.kind = id; go(id === '찜' ? '#/market/saved' : '#/market'); }, fold: () => { const root = document.documentElement; clearTimeout(foldTimer); root.classList.add('folding'); foldTimer = setTimeout(() => root.classList.remove('folding'), 350); folded = !folded; fold(folded); fitSelects(); try { localStorage.setItem('hanroll-fold', folded ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } },
   comments: id => { ui.shown[id] = !ui.shown[id]; render(); },
   like: id => { db.likes = toggle(db.likes, id); save(); render(); Share.like(id, db.likes.includes(id)); },
   follow: id => { db.follows = toggle(db.follows, id); save(); render(); toast(user(id).name + (db.follows.includes(id) ? ' 님을 팔로우했습니다.' : ' 님 팔로우를 취소했습니다.')); },
