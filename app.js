@@ -427,10 +427,12 @@ function viewAbout() {
     <li><a href="#/feed">결과를 나누려는 사람</a><span>출력물과 설정을 올리고, 마음에 드는 이용자를 팔로우합니다.</span></li>
     <li><a href="#/market">장비를 사고팔려는 사람</a><span>사용 시간과 부품 상태, 판매자의 출력물을 보고 중고 프린터를 고릅니다.</span></li></ul>
 
-    <h2>조사로 확인한 내용</h2><p>2026년 12월에 공개된 글과 판매 페이지를 조사했습니다.</p><ul class="facts">
-    <li><b>질문 177개 중 약 85개</b>가 구매와 기종 선택(약 47개), 출력 문제와 설정(약 38개)이었습니다. <a href="https://gall.dcinside.com/mgallery/board/lists/?id=3dprinting" target="_blank" rel="noopener">3D프린팅 갤러리</a>의 12월 1일~19일 글 1,195개를 제목으로 나눈 대략적인 수이며, 한 커뮤니티의 결과입니다.</li>
+    <h2>조사로 확인한 내용</h2><p>국내 이용자가 많이 모이는 <a href="https://gall.dcinside.com/mgallery/board/lists/?id=3dprinting" target="_blank" rel="noopener">3D프린팅 갤러리</a>의 2026년 11월 1일부터 12월 19일까지 올라온 글 4,064개를 제목으로 세고, 판매 페이지의 가격을 확인했습니다.</p>
+    <div class="count-up" role="img" aria-label="제목에 뱀부랩 이름이 든 글 217개, 국산 제품을 다룬 글 10개"><p><span>뱀부랩 이름이 든 글</span><i style="width:100%"></i><b>217개</b></p><p><span>국산 제품을 다룬 글</span><i class="kr" style="width:4.6%"></i><b>10개</b></p></div><ul class="facts">
+    <li><b>국산 제품 이야기를 찾기 어렵습니다.</b> <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=173171" target="_blank" rel="noopener">국산 필라멘트를 써 본 사람을 찾는 글</a>과 <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=169155" target="_blank" rel="noopener">큐비콘 필라멘트를 A1 mini에 써도 되는지 묻는 글</a>(9월)이 있었습니다.</li>
+    <li><b>질문 561개 중 약 285개</b>가 무엇을 살지(약 145개), 출력이 왜 잘못됐는지(약 140개)를 묻는 글이었습니다. 제목에서 처음이라고 밝힌 질문도 50개쯤 있었습니다.</li>
     <li>정품만 쓰다가 다른 회사 필라멘트를 <b>어떻게 시험할지 묻는 글</b>이 있었습니다. <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=175949" target="_blank" rel="noopener">글 보기</a></li>
-    <li>같은 1kg PLA도 <b>15,000원부터 27,500원</b>까지 차이가 났습니다. 배송비는 상품 가격과 따로 안내되어 있고, 한 곳은 금액을 확인하지 못했습니다. <a href="#/filaments" data-act="src" data-id="real">조사한 가격 보기</a></li></ul>
+    <li>같은 1kg PLA도 <b>15,000원부터 27,500원</b>까지 차이가 났습니다. 배송비는 상품 가격과 따로 안내되어 있고, 한 곳은 금액을 확인하지 못했습니다. <a href="#/filaments" data-act="src" data-id="real">조사한 가격 보기</a></li></ul><p class="small muted">한 커뮤니티의 제목만 보고 나눈 대략적인 수입니다. 국산 제품 글이 적은 데는 쓰는 사람이 적은 영향도 있을 수 있습니다.</p>
     <h2>어떻게 푸나요</h2><p>배송비를 더한 롤당 비용을 같은 기종 이용자의 성공률로 나눕니다. 예를 들어 롤당 8,200원이라도 11번 중 7번만 성공했다면, 성공한 출력 기준으로는 약 13,700원이 듭니다. 기록이 적을 때는 우연일 수 있어 성공률을 조금 낮춰 잡고, 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p><p>정보를 찾기 어려운 국내 제조사 제품은 1위가 아니어도 따로 보여 주고, 국내 제조사끼리만 비교할 수도 있습니다. 순위 계산은 모든 제품에 똑같이 적용합니다.</p>
     <h2>이렇게 써 보세요</h2><ol><li><a href="#/filaments">필라멘트</a>에서 프린터, 재료, 수량을 고르고 ‘실패까지 감안하면’ 어떤 제품이 나은지 봅니다.</li><li>제품을 열어 같은 기종에서 성공한 설정을 복사합니다.</li><li>뽑은 뒤 출력 기록을 올립니다. 결과가 성공률과 비용에 바로 반영됩니다.</li><li>실패했다면 피드에서 내 기록을 열고 ‘이 기록으로 질문하기’를 누릅니다.</li></ol>
     <h2>가장 중요한 기능은 무엇인가요</h2><p>필라멘트 비교입니다. 나머지 메뉴는 이 비교를 돕습니다. 비교에는 출력 기록이 필요합니다. 만들기는 뽑을 것이 없는 사람도 바로 출력하고 기록을 남기게 돕습니다. 피드는 기록을 모으는 곳이고, 커뮤니티는 실패한 기록을 설정과 함께 물어보는 곳입니다. 중고 거래는 쌓인 기록으로 프린터 상태를 짐작하게 돕는 보조 기능입니다.</p>
