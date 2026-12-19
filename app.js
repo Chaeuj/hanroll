@@ -416,29 +416,23 @@ function viewSettings() {
     <div class="sheet"><h2>저장된 내용</h2><p>출력 기록 ${db.posts.length}개, 글 ${db.threads.length}개, 판매 글 ${db.items.length}개가 이 브라우저에 저장되어 있습니다.</p><button class="btn quiet" style="margin-top:12px" data-act="reset">모두 지우고 처음으로</button></div></div>`;
 }
 function viewAbout() {
-  return `<div class="wrap narrow"><article class="sheet about"><h1>국내 3D 프린터 이용자가 덜 헤매도록</h1><p class="intro">한롤은 국내 3D 프린터 이용자와 이제 막 시작하려는 사람을 위한 서비스입니다.</p>
-    <h2>왜 만들었나요</h2><p>만든 사람은 국산 3D 프린터와 필라멘트를 자주 쓰는 이용자입니다. 국산 제품은 참고할 정보가 한정적이고, 해외 사이트에서는 찾기도 어려웠습니다. 그래서 국내 이용자의 실제 출력 기록이 한곳에 쌓이는 서비스를 만들었습니다.</p>
-    <h2>어떤 문제를 푸나요</h2><p>프린터를 쓰려면 재료를 고르고, 설정을 맞추고, 실패하면 원인을 찾아야 합니다. 그런데 배송비를 더한 실제 비용과 내 프린터에서 나온 결과가 쇼핑몰과 게시판에 흩어져 있어, 구매와 출력에서 시행착오를 되풀이합니다. 모델링을 못 하면 필요한 크기의 물건을 뽑기도 어렵습니다.</p>
-    <h2>무엇을 하려는지에 따라 시작하세요</h2><ul class="goals">
-    <li><a href="#/start">완전히 처음 시작하는 사람</a><span>프린터와 재료를 고르는 일부터 첫 출력까지 7단계로 따라 합니다.</span></li>
-    <li><a href="#/filaments">재료를 사려는 사람</a><span>실패까지 감안한 롤당 비용을 비교하고, 같은 기종에서 성공한 설정을 확인합니다.</span></li>
-    <li><a href="#/make">필요한 물건을 만들려는 사람</a><span>모형의 치수를 바꿔 STL 파일을 받고, 최대 재료비와 내 프린터에 들어가는 크기인지 확인합니다.</span></li>
-    <li><a href="#/community">출력이 잘 안 되는 사람</a><span>실패한 출력 기록을 설정과 함께 올려 질문합니다.</span></li>
-    <li><a href="#/feed">결과를 나누려는 사람</a><span>출력물과 설정을 올리고, 마음에 드는 이용자를 팔로우합니다.</span></li>
-    <li><a href="#/market">장비를 사고팔려는 사람</a><span>사용 시간과 부품 상태, 판매자의 출력물을 보고 중고 프린터를 고릅니다.</span></li></ul>
-
-    <h2>조사로 확인한 내용</h2><p>국내 이용자가 많이 모이는 <a href="https://gall.dcinside.com/mgallery/board/lists/?id=3dprinting" target="_blank" rel="noopener">3D프린팅 갤러리</a>의 2026년 11월 1일부터 12월 19일까지 올라온 글 4,064개를 제목으로 세고, 판매 페이지의 가격을 확인했습니다.</p>
-    <div class="count-up" role="img" aria-label="제목에 뱀부랩 이름이 든 글 217개, 국산 제품을 다룬 글 10개"><p><span>뱀부랩 이름이 든 글</span><i style="width:100%"></i><b>217개</b></p><p><span>국산 제품을 다룬 글</span><i class="kr" style="width:4.6%"></i><b>10개</b></p></div><ul class="facts">
-    <li><b>국산 제품 이야기를 찾기 어렵습니다.</b> <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=173171" target="_blank" rel="noopener">국산 필라멘트를 써 본 사람을 찾는 글</a>과 <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=169155" target="_blank" rel="noopener">큐비콘 필라멘트를 A1 mini에 써도 되는지 묻는 글</a>(9월)이 있었습니다.</li>
-    <li><b>질문 561개 중 약 285개</b>가 무엇을 살지(약 145개), 출력이 왜 잘못됐는지(약 140개)를 묻는 글이었습니다. 제목에서 처음이라고 밝힌 질문도 50개쯤 있었습니다.</li>
-    <li>정품만 쓰다가 다른 회사 필라멘트를 <b>어떻게 시험할지 묻는 글</b>이 있었습니다. <a href="https://gall.dcinside.com/mgallery/board/view/?id=3dprinting&no=175949" target="_blank" rel="noopener">글 보기</a></li>
-    <li>같은 1kg PLA도 <b>15,000원부터 27,500원</b>까지 차이가 났습니다. 배송비는 상품 가격과 따로 안내되어 있고, 한 곳은 금액을 확인하지 못했습니다. <a href="#/filaments" data-act="src" data-id="real">조사한 가격 보기</a></li></ul><p class="small muted">한 커뮤니티의 제목만 보고 나눈 대략적인 수입니다. 국산 제품 글이 적은 데는 쓰는 사람이 적은 영향도 있을 수 있습니다.</p>
-    <h2>어떻게 푸나요</h2><p>배송비를 더한 롤당 비용을 같은 기종 이용자의 성공률로 나눕니다. 예를 들어 롤당 8,200원이라도 11번 중 7번만 성공했다면, 성공한 출력 기준으로는 약 13,700원이 듭니다. 기록이 적을 때는 우연일 수 있어 성공률을 조금 낮춰 잡고, 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p><p>정보를 찾기 어려운 국내 제조사 제품은 1위가 아니어도 따로 보여 주고, 국내 제조사끼리만 비교할 수도 있습니다. 순위 계산은 모든 제품에 똑같이 적용합니다.</p>
-    <h2>이렇게 써 보세요</h2><ol><li><a href="#/filaments">필라멘트</a>에서 프린터, 재료, 수량을 고르고 ‘실패까지 감안하면’ 어떤 제품이 나은지 봅니다.</li><li>제품을 열어 같은 기종에서 성공한 설정을 복사합니다.</li><li>뽑은 뒤 출력 기록을 올립니다. 결과가 성공률과 비용에 바로 반영됩니다.</li><li>실패했다면 피드에서 내 기록을 열고 ‘이 기록으로 질문하기’를 누릅니다.</li></ol>
-    <h2>가장 중요한 기능은 무엇인가요</h2><p>필라멘트 비교입니다. 나머지 메뉴는 이 비교를 돕습니다. 비교에는 출력 기록이 필요합니다. 만들기는 뽑을 것이 없는 사람도 바로 출력하고 기록을 남기게 돕습니다. 피드는 기록을 모으는 곳이고, 커뮤니티는 실패한 기록을 설정과 함께 물어보는 곳입니다. 중고 거래는 쌓인 기록으로 프린터 상태를 짐작하게 돕는 보조 기능입니다.</p>
-    <h2>처음에는 기록을 어떻게 모으나요</h2><p>실제로 운영한다면 이용자가 많은 기종 한두 개와 PLA부터 시작할 계획입니다. 학교 메이커실과 동아리에서 같은 시험 출력물을 뽑아 첫 기록을 모으고, 기록이 ${MIN}개가 되기 전에는 성공률을 보여 주지 않습니다.</p>
-    <h2>체험판의 범위</h2><p>‘실제 판매 가격’의 PLA 8종만 실제 제품과 가격입니다. 나머지 브랜드, 가격, 이용자, 글, 조회수, 추천수, 출력 기록은 가상의 예시입니다. 피드의 예시 출력물 그림은 생성형 AI(Higgsfield)로 만들었으며 실제 출력물 사진이 아닙니다. 로그인, 결제, 실시간 채팅은 없고, ${Share.on ? '커뮤니티 글, 댓글, 출력 기록은 다른 이용자에게도 보이고, 사진과 판매 글, 설정은 이 브라우저에만 저장됩니다.' : '직접 쓴 내용은 이 브라우저에만 저장되어 다른 사람에게 보이지 않습니다.'}</p>
-    <h2>사진과 그림 출처</h2><p>‘AI 예시 이미지’ 표시가 있는 출력물 그림 16장은 생성형 AI(Higgsfield)로 만들었습니다.</p><p>PLA 사진은 SparkFun Electronics가 공개한 ‘PLA Filament 3mm - 1kg’ 사진입니다(${Object.entries(PHOTOS).map(([c, p]) => `<a href="https://www.flickr.com/photos/41898857@N04/${p[1]}">${c}</a>`).join(', ')}). <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> 조건으로 사용했고, 사진이 없는 색은 흰색 사진에 색을 입혔습니다. 화면의 제품과 SparkFun은 관련이 없습니다.</p></article></div>`;
+  const G = 'https://gall.dcinside.com/mgallery/board', post = (n, t) => `<a href="${G}/view/?id=3dprinting&no=${n}" target="_blank" rel="noopener">${t}</a>`;
+  const doors = [['start', 'a-start', '완전히 처음이에요', '첫 출력까지 7단계로 따라 하기'], ['filaments', 'a-filaments', '재료를 사려고 해요', '실패까지 감안한 롤당 비용 비교'], ['make', 'a-make', '필요한 물건이 있어요', '치수만 바꿔 STL 파일 받기'], ['community', 'a-community', '출력이 잘 안 돼요', '실패한 기록으로 질문하기'], ['feed', 'a-feed', '결과를 나누고 싶어요', '출력물과 설정 올리기'], ['market', 'a-market', '장비를 사고팔래요', '판매자의 출력물을 보고 고르기']];
+  return `<div class="wrap narrow"><article class="sheet about"><h1>국내 3D 프린터 이용자가 덜 헤매도록</h1><p class="intro">재료비, 설정, 출력 결과를 한곳에 모았습니다. 이미 쓰는 사람도, 이제 시작하는 사람도 쓸 수 있습니다.</p>
+    <h2>무엇이 불편했나요</h2><ul class="pics three"><li>${shot('g-spool', '노란 필라멘트 한 롤과 빈 상자', 'ai')}<b>진짜 비용을 모른다</b><span>배송비와 실패한 재료비는 따로 계산해야 합니다</span></li><li>${shot('g-string', '거미줄 같은 실이 생긴 출력물', 'ai')}<b>왜 실패했는지 모른다</b><span>내 기종에서 나온 결과가 여기저기 흩어져 있습니다</span></li><li>${shot('g-desk', '책상 위의 3D 프린터', 'ai')}<b>국산 정보가 적다</b><span>만든 사람도 국산 프린터와 필라멘트를 쓰며 겪었습니다</span></li></ul>
+    <h2>정말 그런지 세어 봤습니다</h2><p><a href="${G}/lists/?id=3dprinting" target="_blank" rel="noopener">3D프린팅 갤러리</a>의 2026년 11월 1일~12월 19일 글 4,064개</p>
+    <div class="count-up" role="img" aria-label="제목에 뱀부랩 이름이 든 글 217개, 국산 제품을 다룬 글 10개"><p><span>뱀부랩 이름이 든 글</span><i style="width:100%"></i><b>217개</b></p><p><span>국산 제품을 다룬 글</span><i class="kr" style="width:4.6%"></i><b>10개</b></p></div>
+    <p class="sub">질문 561개는 무엇을 물었나요</p><div class="split" role="img" aria-label="무엇을 살지 약 145개, 출력이 왜 잘못됐는지 약 140개, 그 밖 약 276개"><p style="flex:145"><b>약 145개</b><span>무엇을 살지</span></p><p style="flex:140"><b>약 140개</b><span>왜 실패했는지</span></p><p style="flex:276"><b>약 276개</b><span>그 밖</span></p></div>
+    <p class="small muted">한 커뮤니티의 제목만 보고 나눈 대략적인 수입니다. 국산 제품 글이 적은 데는 쓰는 사람이 적은 영향도 있을 수 있습니다.</p>
+    ${more('이용자 글과 조사한 가격 보기', `<ul><li>${post(173171, '국산 필라멘트를 써 본 사람을 찾는 글')}</li><li>${post(169155, '큐비콘 필라멘트를 A1 mini에 써도 되는지 묻는 글')}(9월)</li><li>${post(175949, '정품만 쓰다가 다른 회사 필라멘트를 어떻게 시험할지 묻는 글')}</li><li>같은 1kg PLA도 15,000원부터 27,500원까지 차이가 났습니다. 배송비는 따로이고, 한 곳은 금액을 확인하지 못했습니다. <a href="#/filaments" data-act="src" data-id="real">조사한 가격 보기</a></li></ul>`)}
+    <h2>그래서 실패까지 넣어 계산합니다</h2><div class="sum"><div><span>배송비를 더한 한 롤</span><b>8,200원</b></div><div><span>같은 기종에서 11번 중 7번 성공</span><p class="tries" role="img" aria-label="11번 중 7번 성공">${Array.from({ length: 11 }, (_, i) => `<i${i < 7 ? ' class="ok"' : ''}></i>`).join('')}</p></div><div class="res"><span>성공한 출력 기준</span><b>약 13,700원</b></div></div>
+    ${more('계산 방법 자세히 보기', '<p>롤당 비용을 성공률로 나눕니다. 기록이 적을 때는 우연일 수 있어 성공률을 조금 낮춰 잡고, 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p><p>국내 제조사 제품은 1위가 아니어도 따로 보여 줍니다. 순위 계산은 모든 제품에 똑같이 적용합니다.</p>')}
+    <h2>어디서 시작할까요</h2><ul class="doors">${doors.map(([h, i, t, s]) => `<li><a href="#/${h}"><span class="gpic" style="aspect-ratio:3/2"><img loading="lazy" src="img/${i}.jpg" alt=""></span><b>${t}</b><span>${s}</span></a></li>`).join('')}</ul>
+    <h2>더 알아보기</h2>
+    ${more('가장 중요한 기능은 무엇인가요?', '<p>필라멘트 비교입니다. 나머지 메뉴는 비교에 필요한 출력 기록을 모으고 활용하게 돕습니다.</p>')}
+    ${more('처음에는 기록을 어떻게 모으나요?', `<p>실제로 운영한다면 이용자가 많은 기종 한두 개와 PLA부터 시작할 계획입니다. 학교 메이커실과 동아리에서 같은 시험 출력물을 뽑아 첫 기록을 모으고, 기록이 ${MIN}개가 되기 전에는 성공률을 보여 주지 않습니다.</p>`)}
+    ${more('체험판에서 진짜와 예시는 무엇인가요?', `<p>‘실제 판매 가격’의 PLA 8종만 실제 제품과 가격입니다. 나머지 브랜드, 가격, 이용자, 글, 조회수, 추천수, 출력 기록은 가상의 예시입니다. 로그인, 결제, 실시간 채팅은 없고, ${Share.on ? '커뮤니티 글, 댓글, 출력 기록은 다른 이용자에게도 보이고, 사진과 판매 글, 설정은 이 브라우저에만 저장됩니다.' : '직접 쓴 내용은 이 브라우저에만 저장되어 다른 사람에게 보이지 않습니다.'}</p>`)}
+    ${more('사진과 영상은 어디서 왔나요?', `<p>‘AI 예시 이미지’와 ‘AI 예시 영상’ 표시가 있는 것은 생성형 AI(Higgsfield)로 만들었으며, 실제 출력물을 찍은 것이 아닙니다. 슬라이서 화면은 한롤에서 받은 STL 파일을 OrcaSlicer에서 연 실제 화면입니다.</p><p>PLA 사진은 SparkFun Electronics가 공개한 ‘PLA Filament 3mm - 1kg’ 사진입니다(${Object.entries(PHOTOS).map(([c, p]) => `<a href="https://www.flickr.com/photos/41898857@N04/${p[1]}">${c}</a>`).join(', ')}). <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> 조건으로 사용했고, 사진이 없는 색은 흰색 사진에 색을 입혔습니다. 화면의 제품과 SparkFun은 관련이 없습니다.</p>`)}</article></div>`;
 }
 const missing = () => '<div class="wrap"><div class="empty"><p>페이지를 찾을 수 없습니다. 삭제되었거나 주소가 바뀌었습니다.</p><a class="btn" href="#/filaments">필라멘트 보러 가기</a></div></div>';
 
