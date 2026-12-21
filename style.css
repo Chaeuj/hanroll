@@ -365,4 +365,5 @@ dialog::backdrop { background: rgba(20,26,39,.65); } dialog h2 { font-size: 25px
 .ad-box { width: 320px; max-width: 100%; height: 100px; margin: auto; display: grid; place-items: center; border: 1.5px dashed #9aa5b1; border-radius: 6px; background: #e9edf0; color: var(--soft); font-size: 15px; }
 @container (min-width: 728px) { .ad-box { width: 728px; height: 90px; } }
 .home .ad { margin: 0; padding: 28px var(--side) 36px; } .gallery > .ad { grid-column: 1 / -1; margin: 6px 0 10px; } .gallery .ad-mark { color: var(--mist); } .gallery .ad-box { background: #1f293c; border-color: #55627a; color: var(--mist); }
-.board ul > .ad, .goods > .ad { display: block; margin: 0; padding: 14px 0 20px; background: var(--sheet); }
+[data-ad=community-top] { margin: 4px 0 28px; }
+.goods > .ad { display: block; margin: 0; padding: 14px 0 20px; background: var(--sheet); }
