@@ -242,8 +242,24 @@ function sourceBox() {
   const real = db.src === 'real', tab = (k, t) => `<button data-act="src" data-id="${k}" aria-pressed="${db.src === k}">${t}</button>`;
   return `<div class="source"><div class="seg" role="group" aria-label="볼 자료">${tab('demo', '예시로 체험')}${tab('real', '실제 판매 가격')}</div><p>${real
     ? `${PRICE_DATE}에 판매처 상품 페이지에서 확인한 1kg 가격입니다. 지금은 다를 수 있습니다. 출력 기록은 아직 없어 직접 올린 기록만 반영됩니다.`
-    : '브랜드, 가격, 출력 기록이 모두 가상입니다. 기록이 쌓였을 때 어떻게 고르는지 체험해 보세요.'}</p>
+    : '브랜드, 가격, 출력 기록이 모두 가상입니다. 기록이 쌓였을 때 어떻게 고르는지 체험해 보세요. <button class="link" data-act="src" data-id="loss">실제 가격으로 손해 기준 보기</button>'}</p>
     ${real ? `<div class="ships"><p>3D프린터스토어 배송비는 <a href="${SHOP_GUIDE}" target="_blank" rel="noopener">배송 안내</a>에 나온 4,000원(12만 원 이상 무료)입니다. JPM은 배송비를 확인하지 못했습니다. 장바구니에서 본 금액을 넣으면 롤당 비용에 더합니다.</p>${[...new Set(REAL_FILAMENTS.filter(f => f.offers[0].ship === null).map(f => f.offers[0].seller))].map((s, i) => `<label>${s} 배송비<input type="number" id="ship-${i}" data-ship="${s}" min="0" max="100000" step="100" inputmode="numeric" placeholder="원" value="${db.ship[s] ?? ''}"></label>`).join('')}</div>` : ''}</div>`;
+}
+// 손익 기준: 싼 제품이 10번 중 몇 번 실패하면, 실패 없는 비싼 제품보다 비싸지는가. 실제 가격만 쓰므로 출력 기록이 없어도 된다
+const failLimit = (low, high) => { for (let k = 1; k < 10; k++) if (low * 10 > high * (10 - k)) return k; return null; };
+function lossBox() {
+  const all = REAL_FILAMENTS.map(f => ({ f, o: quote(f.offers[0], db.qty) })), list = all.filter(r => !r.o.unknown).sort((a, b) => a.o.each - b.o.each);
+  const find = id => list.find(r => r.f.id === id), first = find(ui.lossA) || list[0];
+  const second = find(ui.lossB) || list.find(r => isKr(r.f) && r.o.each > first.o.each) || list.at(-1);
+  const [a, b] = first.o.each <= second.o.each ? [first, second] : [second, first], name = r => esc(r.f.brand + ' ' + r.f.name);
+  const k = failLimit(a.o.each, b.o.each), at = n => a.o.each * 10 / (10 - n), pick = (id, cur, t) => `<label class="sort">${t}<select id="${id}">${opt(list.map(r => [r.f.id, `${r.f.brand} ${r.f.name}, ${won(r.o.each)}`]), cur.f.id)}</select></label>`;
+  const same = a.o.each === b.o.each, steps = k ? [...new Set([0, k - 1, k])] : [0], top = Math.max(b.o.each, at(steps.at(-1)));
+  const row = (t, v, c) => `<li class="${c}" style="--w:${v / top * 100}%"><span>${t}</span><i></i><b>${won(v)}</b></li>`;
+  return `<section class="loss" aria-labelledby="loss-t"><h2 id="loss-t">싼 제품, 몇 번 실패하면 손해일까요?</h2>
+    <div class="picks">${pick('loss-a', first, '제품 1')}${pick('loss-b', second, '제품 2')}</div>
+    <p class="say" aria-live="polite">${same ? '두 제품의 롤당 비용이 같습니다. 실패가 적은 쪽이 이득입니다.' : `${name(a)}는 ${won(b.o.each - a.o.each)} 싸지만, <b>${k ? `10번 중 ${k}번 실패하면` : '10번 중 9번 실패해도'}</b> 실패 없는 ${name(b)}보다 ${k ? '비싸집니다' : '쌉니다'}.`}</p>
+    ${same ? '' : `<ul>${steps.map(n => row(n ? `${name(a)}, 10번 중 ${n}번 실패` : `${name(a)}, 실패 없음`, at(n), n === k ? 'over' : '')).join('')}${row(`${name(b)}, 실패 없음`, b.o.each, 'base')}</ul>`}
+    <p class="small muted">${db.qty}롤을 살 때 배송비를 더한 롤당 비용입니다. 실패한 출력에 쓴 재료를 모두 버린다고 본 어림값이며, 실제로 이만큼 실패한다는 뜻은 아닙니다.${all.length > list.length ? ' 배송비를 모르는 제품은 위에서 배송비를 넣으면 고를 수 있습니다.' : ''}</p></section>`;
 }
 function viewFilaments() {
   const chip = (k, t) => `<button class="chip" data-act="flag" data-id="${k}" aria-pressed="${ui[k]}">${t}</button>`;
@@ -251,7 +267,7 @@ function viewFilaments() {
   return `<section class="ask"><div class="ask-in"><form onsubmit="return false"><h1>내 <select id="q-printer" aria-label="내 프린터">${opt(PRINTERS.map(x => [x.id, x.short]), db.me.printer)}</select>에 쓸<br><select id="q-material" aria-label="재료">${opt(MATERIALS.map(m => [m, m]), db.material)}</select> <select id="q-qty" aria-label="구매 수량">${opt([1, 2, 3, 4, 5, 6, 8, 10].map(n => [n, n + '롤']), db.qty)}</select> 산다면</h1>
     <p>배송비와 실패할 가능성까지 더해, 내 프린터에 맞는 필라멘트를 비교해 드립니다.</p>${answer()}</form><canvas id="hero" width="${innerWidth < 820 ? 560 : 880}" height="${innerWidth < 820 ? 460 : 760}" tabindex="0" role="img" aria-label="${db.material}로 뽑는 출력물 예시. 왼쪽, 오른쪽 화살표로 돌려 볼 수 있습니다."></canvas></div></section>
     <div class="wrap">${db.material === 'ABS' && !p.enclosed ? `<p class="attach">${p.short}는 덮개가 없는 프린터입니다. ABS는 식으면서 휘기 쉬우니 아래 성공 기록을 꼭 확인하세요.</p>` : ''}
-    ${sourceBox()}<div class="bar">${chip('kr', '국내 제조사만')}${chip('noAbroad', '해외 직구 제외')}${chip('noRefill', '리필 제외')}<label class="sort">정렬<select id="q-sort">${opt([['real', '실패 감안 비용순'], ['cost', '롤당 비용 낮은 순'], ['rate', '성공률 높은 순'], ['days', '빨리 도착하는 순']], ui.sort)}</select></label></div>
+    ${sourceBox()}${db.src === 'real' && db.material === 'PLA' ? lossBox() : ''}<div class="bar">${chip('kr', '국내 제조사만')}${chip('noAbroad', '해외 직구 제외')}${chip('noRefill', '리필 제외')}<label class="sort">정렬<select id="q-sort">${opt([['real', '실패 감안 비용순'], ['cost', '롤당 비용 낮은 순'], ['rate', '성공률 높은 순'], ['days', '빨리 도착하는 순']], ui.sort)}</select></label></div>
     <div id="list">${shelf()}</div><p class="small muted how">실패 감안 비용은 롤당 비용을 성공률로 나눈 어림값이며, 실패한 출력에 쓴 양을 모두 버린다고 봅니다. 기록이 적으면 우연일 수 있어 성공 2번과 실패 2번을 더해 성공률을 낮춰 잡습니다. 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p></div>
     <section class="stage strip"><h2>인기 출력물</h2><p>이용자들이 좋아요를 많이 누른 출력물입니다. 눌러서 설정을 확인하세요.</p><div class="rows" tabindex="0" role="group" aria-label="인기 출력물, 옆으로 넘겨 보기">${gallery(best.filter((_, i) => i % 2 === 0))}${gallery(best.filter((_, i) => i % 2))}</div><a class="btn light" href="#/feed">피드에서 모두 보기</a></section>`;
 }
@@ -547,7 +563,7 @@ const ACTS = {
   'open-record': id => recordForm(id), 'open-thread': () => threadForm(), 'open-item': itemForm, close: () => dlg.close(),
   stl: saveStl, 'make-reset': () => go('#/make/' + mk.kind), 'make-record': () => recordForm(null, { kind: mk.kind, code: Maker.code(mk.kind, mk.v), title: `${Maker.KINDS[mk.kind].name} ${mk.model.size.map(num).join('×')}mm` }),
   ask: id => threadForm(id), 'kr-only': () => { ui.kr = true; go('#/filaments'); },
-  flag: id => { ui[id] = !ui[id]; render(); }, src: id => { db.src = id; save(); render(); }, pla: () => { db.material = 'PLA'; save(); render(); }, 'clear-filter': () => { ui.kr = ui.noAbroad = ui.noRefill = false; render(); },
+  flag: id => { ui[id] = !ui[id]; render(); }, src: id => { if (id === 'loss') db.material = 'PLA'; db.src = id === 'demo' ? id : 'real'; save(); render(); if (id === 'loss') $('.loss').scrollIntoView({ block: 'center' }); }, pla: () => { db.material = 'PLA'; save(); render(); }, 'clear-filter': () => { ui.kr = ui.noAbroad = ui.noRefill = false; render(); },
   color: (id, v) => { ui.color[id] = v; render(); }, feed: id => go('#/feed' + (id === 'all' ? '' : '/' + id)), cat: id => { ui.cat = id; go('#/community'); }, best: (_, v) => { ui.best = !!v; go('#/community'); }, 'clear-feed': () => { ui.fq = ''; ui.fscope = 'all'; go(feedBase()); }, 'clear-thread': () => { Object.assign(ui, { q: '', model: '', cat: '전체', scope: 'both' }); go('#/community'); }, kind: id => { ui.kind = id; go(id === '찜' ? '#/market/saved' : '#/market'); }, fold: () => { const root = document.documentElement; clearTimeout(foldTimer); root.classList.add('folding'); foldTimer = setTimeout(() => root.classList.remove('folding'), 350); folded = !folded; fold(folded); fitSelects(); try { localStorage.setItem('hanroll-fold', folded ? '1' : '0'); } catch (e) { /* 이번에만 적용 */ } },
   comments: id => { ui.shown[id] = !ui.shown[id]; render(); },
   like: id => { db.likes = toggle(db.likes, id); save(); render(); Share.like(id, db.likes.includes(id)); },
@@ -572,6 +588,8 @@ document.addEventListener('change', e => {
   else if (t.dataset.ship) { const v = t.value.trim(); if (v === '' || !(+v >= 0)) delete db.ship[t.dataset.ship]; else db.ship[t.dataset.ship] = Math.min(+v, 1e5); }
   else if (t.id === 't-model') { ui.model = t.value; return go('#/community'); }
   else if (t.id === 'q-sort') ui.sort = t.value;
+  else if (t.id === 'loss-a') ui.lossA = t.value;
+  else if (t.id === 'loss-b') ui.lossB = t.value;
   else if (t.id === 'f-sort') { ui.feedSort = t.value; return go(feedBase()); }
   else if (t.dataset.status) db.items.find(i => i.id === t.dataset.status).status = t.value;
   else if (t.id === 'r-fil' || t.id === 'r-printer') {

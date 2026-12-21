@@ -352,3 +352,10 @@ dialog::backdrop { background: rgba(20,26,39,.65); } dialog h2 { font-size: 25px
   .folded.folding #nav h2.extra { transition-duration: .28s, .28s, .28s, .28s, .28s, .28s, .28s, .06s; } .folding:not(.folded) #nav h2.extra { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, .16s; transition-duration: .28s, .28s, .28s, .28s, .28s, .28s, .28s, .12s; }
   .folding .logo span, .folding #nav span, .folding .top .btn span, .folding .top .btn .ico { transition: opacity .18s ease; }
 }
+
+/* ---------- 손익 기준: 몇 번 실패하면 손해인지 ---------- */
+.loss { background: #fff; border-radius: 16px; padding: 24px 28px; margin-bottom: 24px; } .loss h2 { font-size: 22px; line-height: 1.4; }
+.loss .picks { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 14px 0; } .loss .picks label { font-weight: 600; } .loss .say { font-size: 19px; line-height: 1.55; } .loss .say b { background: var(--yellow); border-radius: 5px; padding: 1px 6px; }
+.loss ul { margin: 16px 0 14px; display: grid; gap: 8px; } .loss li { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 88px; gap: 4px 14px; align-items: center; font-size: 15px; } .loss li b { text-align: right; white-space: nowrap; }
+.loss li i { height: 20px; border-radius: 5px; width: var(--w); background: #b9c3d6; } .loss li.over i { background: var(--bad); } .loss li.over b { color: var(--bad); } .loss li.base i { background: var(--blue); }
+@media (max-width: 820px) { .loss { padding: 20px; } .loss .picks label { width: 100%; } .loss .picks select { width: 100%; margin: 4px 0 0; } .loss li { grid-template-columns: minmax(0, 1fr) auto; } .loss li i { grid-row: 2; grid-column: 1 / -1; height: 14px; } }
