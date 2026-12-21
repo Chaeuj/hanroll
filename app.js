@@ -125,6 +125,11 @@ function tile(p) {
     <p class="spec">${p.ok ? '' : '<span class="failed">실패</span> '}${esc(printer(p.printer).short)}, ${esc(f.brand + ' ' + f.name)}</p>
     <div class="meta">${avatar(u)}<a class="by" href="#/u/${u.id}">${esc(u.name)}</a><button data-act="like" data-id="${p.id}" aria-pressed="${liked}" aria-label="${liked ? '좋아요 취소' : '좋아요'}, ${likeCount(p)}개">${ICON.heart}${likeCount(p)}</button><span aria-label="댓글 ${comments(p.id).length}개">${ICON.talk}${comments(p.id).length}</span></div></li>`;
 }
+/* 광고 자리. 구글 애드센스의 가로형 크기(PC 728×90, 휴대폰 320×100)에 맞췄다. 승인을 받으면 .ad-box 안에 광고 단위 코드를 넣는다.
+   제품 추천과 비교 목록 사이, 글쓰기와 기록 입력 화면에는 넣지 않는다. */
+const adSlot = (place, tag = 'aside') => `<${tag} class="ad" data-ad="${place}"${tag === 'aside' ? ' aria-label="광고"' : ''}><span class="ad-mark">광고</span><div class="ad-box"><p>광고가 들어갈 자리입니다</p></div></${tag}>`;
+// 목록의 n번째 뒤에 광고 자리를 끼운다. 뒤에 이어질 내용이 없으면 넣지 않는다
+const withAd = (cells, n, place) => (cells.length > n ? [...cells.slice(0, n), adSlot(place, 'li'), ...cells.slice(n)] : cells).join('');
 const gallery = list => `<ul class="gallery">${list.map(tile).join('')}</ul>`;
 
 /* ---------- 화면: 출력물 상세 ---------- */
@@ -194,6 +199,7 @@ function viewHome() {
     <a class="room make" href="#/make"><h2>치수만 바꾸면<br>내 물건이 됩니다</h2><p>모델링을 몰라도 화분, 거치대, 정리함의 크기를 정해 STL 파일을 받습니다.</p><span class="btn sun">만들기 열기</span><img src="${Models.url(Maker.view('pot', Maker.values('pot')), '#ff7a2f', '', true)}" width="400" height="340" alt=""></a>
     <div class="room talkroom"><h2>방금 올라온 이야기</h2><ul>${talk.map(t => `<li>${threadIcon(t)}<a href="#/community/${t.id}">${esc(t.title)}</a></li>`).join('')}</ul><a class="more" href="#/community">커뮤니티 가기</a></div>
     <div class="room saleroom"><h2>중고 거래</h2><ul>${sale.map(i => `<li><a href="#/market">${esc(i.title)}</a><b>${won(i.price)}</b></li>`).join('')}</ul><a class="more" href="#/market">모두 보기</a></div></div></section>
+  ${adSlot('home')}
   <section class="h-first"><div class="h-in"><h2>처음이라면 이 순서로</h2><p class="h-more"><a href="#/start">한 번도 써 보지 않았다면 7단계 안내를 따라오세요</a></p><ol><li><a href="#/settings">프린터 고르기</a><p>쓰고 있거나 사려는 기종을 정하면, 모든 화면이 그 기종 기록으로 바뀝니다.</p></li><li><a href="#/filaments">재료 고르기</a><p>같은 기종에서 잘 나온 필라멘트와 설정을 확인합니다.</p></li><li><a href="#/make">첫 물건 뽑기</a><p>필요한 크기로 바꾼 파일을 받아 출력합니다.</p></li><li><button data-act="open-record">기록 남기기</button><p>성공이든 실패든 올리면, 다음 사람이 덜 헤맵니다.</p></li></ol></div></section></div>`;
 }
 function startHome() {
@@ -268,7 +274,7 @@ function viewFilaments() {
     <p>배송비와 실패할 가능성까지 더해, 내 프린터에 맞는 필라멘트를 비교해 드립니다.</p>${answer()}</form><canvas id="hero" width="${innerWidth < 820 ? 560 : 880}" height="${innerWidth < 820 ? 460 : 760}" tabindex="0" role="img" aria-label="${db.material}로 뽑는 출력물 예시. 왼쪽, 오른쪽 화살표로 돌려 볼 수 있습니다."></canvas></div></section>
     <div class="wrap">${db.material === 'ABS' && !p.enclosed ? `<p class="attach">${p.short}는 덮개가 없는 프린터입니다. ABS는 식으면서 휘기 쉬우니 아래 성공 기록을 꼭 확인하세요.</p>` : ''}
     ${sourceBox()}${db.src === 'real' && db.material === 'PLA' ? lossBox() : ''}<div class="bar">${chip('kr', '국내 제조사만')}${chip('noAbroad', '해외 직구 제외')}${chip('noRefill', '리필 제외')}<label class="sort">정렬<select id="q-sort">${opt([['real', '실패 감안 비용순'], ['cost', '롤당 비용 낮은 순'], ['rate', '성공률 높은 순'], ['days', '빨리 도착하는 순']], ui.sort)}</select></label></div>
-    <div id="list">${shelf()}</div><p class="small muted how">실패 감안 비용은 롤당 비용을 성공률로 나눈 어림값이며, 실패한 출력에 쓴 양을 모두 버린다고 봅니다. 기록이 적으면 우연일 수 있어 성공 2번과 실패 2번을 더해 성공률을 낮춰 잡습니다. 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p></div>
+    <div id="list">${shelf()}</div><p class="small muted how">실패 감안 비용은 롤당 비용을 성공률로 나눈 어림값이며, 실패한 출력에 쓴 양을 모두 버린다고 봅니다. 기록이 적으면 우연일 수 있어 성공 2번과 실패 2번을 더해 성공률을 낮춰 잡습니다. 10번 중 3번 넘게 실패한 제품은 추천하지 않습니다.</p>${adSlot('filaments')}</div>
     <section class="stage strip"><h2>인기 출력물</h2><p>이용자들이 좋아요를 많이 누른 출력물입니다. 눌러서 설정을 확인하세요.</p><div class="rows" tabindex="0" role="group" aria-label="인기 출력물, 옆으로 넘겨 보기">${gallery(best.filter((_, i) => i % 2 === 0))}${gallery(best.filter((_, i) => i % 2))}</div><a class="btn light" href="#/feed">피드에서 모두 보기</a></section>`;
 }
 function viewFilament(id) {
@@ -345,7 +351,7 @@ function viewFeed() {
   const last = Math.max(1, Math.ceil(list.length / FEED_PAGE)), at = route(); ui.fpage = Math.min(last, Math.max(1, parseInt(at[at.indexOf('page') + 1], 10) || 1));
   return `<div class="stage page"><div class="wrap"><div class="head"><h1>피드</h1><p>출력물을 누르면 실제로 쓴 설정을 볼 수 있습니다.</p></div><div class="bar">${tabs.map(([k, t]) => `<button class="chip" data-act="feed" data-id="${k}" aria-pressed="${ui.feed === k}">${esc(t)}</button>`).join('')}<label class="sort">정렬<select id="f-sort">${opt([['new', '최신순'], ['like', '좋아요순']], ui.feedSort)}</select></label></div>
     <p class="small found">${words.length ? `찾은 출력물 ${list.length}개 <button class="link" data-act="clear-feed">검색 지우기</button>` : `출력물 ${list.length}개`}</p>
-    ${list.length ? gallery(list.slice((ui.fpage - 1) * FEED_PAGE, ui.fpage * FEED_PAGE)) : words.length ? '<div class="empty"><p>찾는 출력물이 없습니다. 검색어를 줄이거나 검색 범위를 바꿔 보세요.</p></div>' : `<div class="empty"><p>${ui.feed === 'follow' ? '팔로우한 사람의 출력물이 없습니다. 전체 피드에서 마음에 드는 사람을 팔로우하세요.' : '이 기종의 출력물이 아직 없습니다. 첫 기록을 올려 보세요.'}</p><button class="btn" data-act="open-record">출력 기록 올리기</button></div>`}
+    ${list.length ? `<ul class="gallery">${withAd(list.slice((ui.fpage - 1) * FEED_PAGE, ui.fpage * FEED_PAGE).map(tile), 6, 'feed')}</ul>` : words.length ? '<div class="empty"><p>찾는 출력물이 없습니다. 검색어를 줄이거나 검색 범위를 바꿔 보세요.</p></div>' : `<div class="empty"><p>${ui.feed === 'follow' ? '팔로우한 사람의 출력물이 없습니다. 전체 피드에서 마음에 드는 사람을 팔로우하세요.' : '이 기종의 출력물이 아직 없습니다. 첫 기록을 올려 보세요.'}</p><button class="btn" data-act="open-record">출력 기록 올리기</button></div>`}
     ${pager(ui.fpage, last, feedBase(), '출력물')}
     ${seekForm('seek-feed', FEED_SCOPES, ui.fscope, ui.fq)}</div></div>`;
 }
@@ -387,7 +393,7 @@ function viewCommunity() {
   return `<div class="wrap"><div class="head"><h1>커뮤니티</h1><button class="btn" data-act="open-thread">글쓰기</button></div>
     <div class="bar"><div class="seg" role="group" aria-label="글 모아 보기">${tab(!ui.best, '', '전체글')}${tab(ui.best, '1', '개념글')}</div>${['전체', '질문', '정보', '잡담'].map(c => `<button class="chip" data-act="cat" data-id="${c}" aria-pressed="${ui.cat === c}">${c}</button>`).join('')}<label class="sort">기종<select id="t-model">${opt([['', '전체'], ...PRINTERS.map(p => [p.id, p.short])], ui.model)}</select></label></div>
     <p class="small muted found">${searching ? `찾은 글 ${all.length}개 <button class="link" data-act="clear-thread">조건 지우기</button>` : `글 ${all.length}개`}${ui.best ? `, 추천을 ${BEST}개 이상 받은 글입니다.` : ''}</p>
-    ${rows.length ? `<div class="board"><div class="row cap" aria-hidden="true"><span>분류</span><span></span><span>제목</span><span>글쓴이</span><span>작성</span><span>조회</span><span>추천</span></div><ul>${rows.map(t => { const c = comments(t.id).length, m = threadPrinter(t); return `<li class="row"><span class="cat">${esc(t.cat)}</span>${threadIcon(t)}<span class="ttl"><a href="#/community/${t.id}">${esc(t.title)}</a>${c ? ` <em aria-label="댓글 ${c}개">${c}</em>` : ''}${t.cat === '질문' && isSolved(t) ? ' <span class="tag good">해결</span>' : ''}${m ? `<small>${printer(m).short}</small>` : ''}</span><span class="by">${esc(user(t.user).name)}</span><span class="when">${ago(t)}</span><span class="num" data-t="조회">${viewCount(t)}</span><span class="num${likeCount(t) >= BEST ? ' hot' : ''}" data-t="추천">${likeCount(t)}</span></li>`; }).join('')}</ul></div>` : '<div class="empty"><p>찾는 글이 없습니다. 조건을 바꾸거나 새 글을 써 보세요.</p></div>'}
+    ${rows.length ? `<div class="board"><div class="row cap" aria-hidden="true"><span>분류</span><span></span><span>제목</span><span>글쓴이</span><span>작성</span><span>조회</span><span>추천</span></div><ul>${withAd(rows.map(t => { const c = comments(t.id).length, m = threadPrinter(t); return `<li class="row"><span class="cat">${esc(t.cat)}</span>${threadIcon(t)}<span class="ttl"><a href="#/community/${t.id}">${esc(t.title)}</a>${c ? ` <em aria-label="댓글 ${c}개">${c}</em>` : ''}${t.cat === '질문' && isSolved(t) ? ' <span class="tag good">해결</span>' : ''}${m ? `<small>${printer(m).short}</small>` : ''}</span><span class="by">${esc(user(t.user).name)}</span><span class="when">${ago(t)}</span><span class="num" data-t="조회">${viewCount(t)}</span><span class="num${likeCount(t) >= BEST ? ' hot' : ''}" data-t="추천">${likeCount(t)}</span></li>`; }), 5, 'community')}</ul></div>` : '<div class="empty"><p>찾는 글이 없습니다. 조건을 바꾸거나 새 글을 써 보세요.</p></div>'}
     ${pager(ui.page, last)}
     ${seekForm('seek', SCOPES, ui.scope, ui.q)}</div>`;
 }
@@ -416,7 +422,7 @@ function itemCard(i) {
 }
 function itemList() {
   const q = ui.mq.trim().toLowerCase(), list = items().filter(i => (ui.kind === '전체' || (ui.kind === '찜' ? db.saved.includes(i.id) : i.kind === ui.kind)) && (!ui.onSale || i.status === '판매중') && (!q || (i.title + i.text).toLowerCase().includes(q)));
-  return list.length ? `<ul class="list goods">${list.map(itemCard).join('')}</ul>` : `<div class="empty"><p>${ui.kind === '찜' ? '찜한 물건이 없습니다.' : '조건에 맞는 물건이 없습니다. 검색어나 조건을 바꿔 보세요.'}</p></div>`;
+  return list.length ? `<ul class="list goods">${withAd(list.map(itemCard), 2, 'market')}</ul>` : `<div class="empty"><p>${ui.kind === '찜' ? '찜한 물건이 없습니다.' : '조건에 맞는 물건이 없습니다. 검색어나 조건을 바꿔 보세요.'}</p></div>`;
 }
 function viewMarket() {
   return `<div class="wrap"><div class="head"><h1>중고 거래</h1><button class="btn" data-act="open-item">판매 글 올리기</button></div><p class="lead">쌓인 출력 기록을 거래에도 씁니다. 프린터를 팔면 판매자가 같은 기종으로 뽑은 출력물이 자동으로 붙습니다.</p><div class="bar"><input class="grow" type="search" id="s-item" aria-label="물건 검색" placeholder="물건 검색" value="${esc(ui.mq)}">${['전체', '프린터', '필라멘트', '부품', '찜'].map(c => `<button class="chip" data-act="kind" data-id="${c}" aria-pressed="${ui.kind === c}">${c}</button>`).join('')}<button class="chip" data-act="flag" data-id="onSale" aria-pressed="${ui.onSale}">판매중만</button></div><div id="list">${itemList()}</div></div>`;
