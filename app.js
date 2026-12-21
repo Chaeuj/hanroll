@@ -181,7 +181,7 @@ function twist() {
 function viewHome() {
   const show = PARADE.map(id => SEED_POSTS.find(p => p.id === id)), pair = twist(), top = pair ? Math.max(...pair.map(r => r.real)) : 1, me = printer(db.me.printer);
   const bar = r => `<li><a href="#/filaments/${r.f.id}">${product(r.f, r.f.cover || r.f.colors[0])}<b>${esc(r.f.brand + ' ' + r.f.name)}</b></a>
-    <div class="bars"><p style="--w:${r.o.each / top * 100}%"><span>살 때</span><i></i><em>${won(r.o.each)}</em></p><p class="real" style="--w:${r.real / top * 100}%"><span>실패 감안</span><i></i><em>${won(r.real)}</em></p><small>${r.s.n}번 중 ${r.s.good}번 성공</small></div></li>`;
+    <div class="bars"><p style="--w:${r.o.each / top * 100}%"><span>살 때</span><i></i><em>${won(r.o.each)}</em></p><p class="real" style="--w:${r.real / top * 100}%"><span>실패 감안</span><i></i><em>${won(r.real)}</em></p></div></li>`;
   const talk = threads().slice(0, 4), sale = items().filter(i => i.status !== '거래완료').slice(0, 3);
   return `<div class="home${homePlayed ? '' : ' play'}">
   <section class="h-hero"><div class="h-in"><div class="h-say"><h1>먼저 뽑아 본<br>사람에게 묻고<br>뽑으세요</h1><p>국내 3D 프린터 이용자의 출력 기록으로 재료와 설정을 고르는 곳, 한롤입니다. 찾기 어려운 국산 제품 정보도 함께 모읍니다.</p>
